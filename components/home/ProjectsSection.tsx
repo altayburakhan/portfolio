@@ -37,7 +37,7 @@ export function ProjectsSection() {
                   </div>
 
                   <p className="mt-6 text-sm text-white/40 leading-relaxed line-clamp-2">
-                    {project.description}
+                    {project.description.split("\n\n")[0]}
                   </p>
 
                   <div className="mt-6 flex flex-wrap gap-2">

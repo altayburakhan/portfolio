@@ -1,9 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, Download, ExternalLink } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Download } from "lucide-react";
 import { GithubIcon } from "@/components/icons/SocialIcons";
 import { FadeIn } from "@/components/ui/FadeIn";
 import { Button } from "@/components/ui/Button";
@@ -11,9 +10,18 @@ import { FlowDiagram } from "@/components/projects/FlowDiagram";
 import { PdfViewer } from "@/components/ui/PdfViewer";
 import { InProgressBadge } from "@/components/ui/InProgressBadge";
 import { Roadmap } from "@/components/projects/Roadmap";
+import { Gallery } from "@/components/projects/Gallery";
 import { type Project } from "@/data/projects";
 
 export function ProjectDetail({ project }: { project: Project }) {
+  // A case study with only a PDF has nothing to show in a gallery.
+  const showGallery = !(project.document && !project.gallery?.length);
+  const gallerySection = showGallery && (
+    <ProjectSection title="Gallery">
+      <Gallery images={project.gallery} />
+    </ProjectSection>
+  );
+
   return (
     <article className="min-h-screen pt-24 pb-32">
       <div className="max-w-4xl mx-auto px-6">
@@ -84,12 +92,18 @@ export function ProjectDetail({ project }: { project: Project }) {
 
         <div className="space-y-16">
           <ProjectSection title="Overview">
-            <p className="text-white/60 leading-relaxed text-lg">
-              {project.description}
-            </p>
+            <div className="space-y-5">
+              {project.description.split("\n\n").map((paragraph) => (
+                <p key={paragraph} className="text-white/60 leading-relaxed text-lg">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
           </ProjectSection>
 
-          <ProjectSection title="Problem">
+          {project.galleryFirst && gallerySection}
+
+          <ProjectSection title={project.sectionTitles?.problem ?? "Problem"}>
             <p className="text-white/60 leading-relaxed text-lg">
               {project.problem}
             </p>
@@ -120,6 +134,25 @@ export function ProjectDetail({ project }: { project: Project }) {
           {project.flow && (
             <ProjectSection title="Data Flow">
               <FlowDiagram steps={project.flow} />
+            </ProjectSection>
+          )}
+
+          {project.learnings && (
+            <ProjectSection title="What I learned">
+              <ul className="space-y-6">
+                {project.learnings.map((item, i) => (
+                  <motion.li
+                    key={item}
+                    initial={{ opacity: 0, y: 10 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: i * 0.08 }}
+                    className="pl-5 border-l-2 border-purple-400/25 text-white/60 leading-relaxed"
+                  >
+                    {item}
+                  </motion.li>
+                ))}
+              </ul>
             </ProjectSection>
           )}
 
@@ -154,45 +187,7 @@ export function ProjectDetail({ project }: { project: Project }) {
             </ProjectSection>
           )}
 
-          {!(project.document && !project.gallery?.length) && (
-            <ProjectSection title="Gallery">
-              {project.gallery && project.gallery.length > 0 ? (
-                <div className="space-y-4">
-                  {project.gallery.map((image) => (
-                    <motion.div
-                      key={image.src}
-                      whileHover={{ scale: 1.01 }}
-                      className="rounded-xl border border-white/[0.06] bg-[#0f0f12] overflow-hidden"
-                    >
-                      <Image
-                        src={image.src}
-                        width={image.width}
-                        height={image.height}
-                        alt={image.alt}
-                        className="w-full h-auto"
-                        sizes="(min-width: 768px) 768px, 100vw"
-                      />
-                    </motion.div>
-                  ))}
-                </div>
-              ) : (
-                <div className="grid sm:grid-cols-2 gap-4">
-                  {[1, 2, 3, 4].map((i) => (
-                    <motion.div
-                      key={i}
-                      whileHover={{ scale: 1.02 }}
-                      className="aspect-video rounded-xl border border-white/[0.06] bg-gradient-to-br from-[#18181B] to-[#0f0f12] flex items-center justify-center group cursor-default"
-                    >
-                      <div className="text-center">
-                        <ExternalLink className="w-6 h-6 text-white/20 mx-auto mb-2 group-hover:text-white/40 transition-colors" />
-                        <p className="text-xs text-white/30">Screenshot {i}</p>
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-              )}
-            </ProjectSection>
-          )}
+          {!project.galleryFirst && gallerySection}
         </div>
       </div>
     </article>
