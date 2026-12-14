@@ -74,7 +74,7 @@ export const projects: Project[] = [
     tagline: "A roguelite I'm building on my own, now hooked up to real player data",
     description: `Shards of the Realm is a pixel-art action roguelite I've wanted to make for a long time. Every run takes you 24 floors down a dungeon broken by a shattered crystal. You play as a sword-and-shield Warrior or a Mage who mixes elements into spells, and the bosses drop the shards that make you a bit stronger for the next run.
 
-I started it in October 2026 and I've been building it alone since: code, design, balance, and the pipeline that gets the art into the game. It's on itch.io for Windows and Android (v0.2.0), I post a devlog with every update, and it's close to 700 commits now.`,
+I'm building it alone: code, design, balance, and the pipeline that gets the art into the game. It's on itch.io for Windows and Android (v0.2.0), I post a devlog with every update, and it's close to 700 commits now.`,
     problem:
       "After years of making games at studios, I wanted to own one from start to finish. The part I care about most is the loop between runs. Is floor 9 too hard? Does one upgrade beat all the others? Why does someone quit after their third run? I didn't want to answer these by feel, so I built the game to give me numbers: a simulator before release, and telemetry after it.",
     architecture: [
