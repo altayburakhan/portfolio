@@ -18,10 +18,28 @@ export interface ProjectDocument {
   label: string;
 }
 
+export interface ProjectLink {
+  label: string;
+  href: string;
+}
+
+export type RoadmapStatus = "done" | "active" | "next";
+
+export interface RoadmapStep {
+  title: string;
+  detail: string;
+  status: RoadmapStatus;
+}
+
 export interface Project {
   slug: string;
   /** Small eyebrow above the title on the detail page. Defaults to "Project". */
   kind?: string;
+  /** Marks work that is still being built; shows a live badge on the card and page. */
+  inProgress?: boolean;
+  /** Extra primary links, e.g. a store or itch.io page. */
+  links?: ProjectLink[];
+  roadmap?: RoadmapStep[];
   title: string;
   tagline: string;
   description: string;
@@ -43,6 +61,69 @@ export interface Project {
 }
 
 export const projects: Project[] = [
+  {
+    slug: "shards-of-the-realm",
+    kind: "Game · In Development",
+    inProgress: true,
+    title: "Shards of the Realm",
+    tagline: "Pixel-art action roguelite for Android and PC, instrumented for live KPI analysis",
+    description:
+      "A pixel-art action roguelite built solo in Unity 6. Each run goes 24 floors deep into a procedurally generated dungeon as a sword-and-shield Warrior or an elemental Mage. Bosses drop Crystal Shards that unlock permanent powers, while gold funds a camp upgrade tree between runs. Released on itch.io for Windows and Android (v0.2.0) and shipped in regular devlog updates, with gameplay telemetry built in from day one.",
+    problem:
+      "A roguelite lives or dies on its difficulty curve and its loop between runs. Hand-playing floors can't tell you whether one upgrade dominates, where players die, or why they stop coming back. I wanted every balance and design decision to be backed by numbers: simulated before release, measured after it.",
+    architecture: [
+      "Procedural dungeon generation: a new 24-floor layout each run, with Mad Soldier, Giant Minotaur, and Cursed Knight bosses",
+      "Two classes with distinct combat: Warrior blocking builds Grit for counter-attacks; Mage combines four elements into spells",
+      "8 damage types (Physical, Fire, Water, Lightning, Sound, Rot, Poison, Blood) with enemy weaknesses, resistances, and immunities",
+      "Meta progression: Crystal Shards, a gold-funded camp upgrade tree, crafting, curses, scrolls that change floor rules, and a bestiary",
+      "Mobile port with one-thumb portrait controls: attacks, blocks, and abilities fire automatically, so the touch version plays differently from PC",
+      "Telemetry layer: a platform-agnostic event API with a Firebase sink on Android, consent-gated and off on PC",
+      "Event taxonomy covering the run funnel, level deaths with killer and time, boss attempts, upgrade pick rates, crafting gold sinks, and run outcomes",
+      "Monte Carlo balance simulator in Python: reads the game's Unity assets and C# constants and simulates hundreds of runs per scenario to flag over- and under-powered upgrades",
+      "460+ C# scripts across gameplay, UI, world, and generation, backed by 200+ unit test files",
+    ],
+    technologies: [
+      "Unity 6",
+      "C#",
+      "Firebase Analytics",
+      "BigQuery",
+      "Python",
+      "Monte Carlo Simulation",
+      "Android",
+      "Procedural Generation",
+    ],
+    links: [
+      { label: "Play on itch.io", href: "https://chuckmanorris99.itch.io/shards-of-the-realm" },
+    ],
+    roadmap: [
+      {
+        title: "Event taxonomy & telemetry",
+        detail: "Defined events, parameters, and KPI formulas (D1/D7 retention, level funnel, death rate per floor, win rate, upgrade pick rate), then instrumented the game.",
+        status: "done",
+      },
+      {
+        title: "Firebase → BigQuery pipeline",
+        detail: "Setting up the Firebase Analytics export to BigQuery so raw Android events land in a queryable warehouse.",
+        status: "active",
+      },
+      {
+        title: "KPI analysis & dashboards",
+        detail: "Retention cohorts, floor-by-floor drop-off, death heatmaps by enemy, and boss difficulty, measured against the balance simulator's predictions.",
+        status: "next",
+      },
+      {
+        title: "Data-driven balance updates",
+        detail: "Ship tuning changes based on what live players actually do, then measure their impact on the same KPIs.",
+        status: "next",
+      },
+    ],
+    featured: true,
+    gradient: "from-purple-600/25 via-amber-600/10 to-transparent",
+    gallery: [
+      { src: "/projects/shards-of-the-realm/cover.png", width: 630, height: 500, alt: "Shards of the Realm key art: a knight on a cliff watching crystal shards fall over the realm" },
+      { src: "/projects/shards-of-the-realm/dungeon.png", width: 1920, height: 1080, alt: "Pixel-art dungeon corridor lit by torches and purple crystals" },
+    ],
+  },
   {
     slug: "pixel-flow-vs-cube-land",
     kind: "Product Case Study",

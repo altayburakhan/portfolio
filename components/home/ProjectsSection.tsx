@@ -6,6 +6,7 @@ import { FadeIn, StaggerContainer, StaggerItem } from "@/components/ui/FadeIn";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Card } from "@/components/ui/Card";
 import { projects } from "@/data/projects";
+import { InProgressBadge } from "@/components/ui/InProgressBadge";
 
 export function ProjectsSection() {
   return (
@@ -26,6 +27,7 @@ export function ProjectsSection() {
                 <Card hover gradient={project.gradient} className="p-8 h-full group">
                   <div className="flex items-start justify-between gap-4">
                     <div>
+                      {project.inProgress && <InProgressBadge className="mb-3" />}
                       <h3 className="text-xl font-semibold text-white group-hover:text-blue-300 transition-colors">
                         {project.title}
                       </h3>

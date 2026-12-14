@@ -3,12 +3,14 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Download, ExternalLink } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Download, ExternalLink } from "lucide-react";
 import { GithubIcon } from "@/components/icons/SocialIcons";
 import { FadeIn } from "@/components/ui/FadeIn";
 import { Button } from "@/components/ui/Button";
 import { FlowDiagram } from "@/components/projects/FlowDiagram";
 import { PdfViewer } from "@/components/ui/PdfViewer";
+import { InProgressBadge } from "@/components/ui/InProgressBadge";
+import { Roadmap } from "@/components/projects/Roadmap";
 import { type Project } from "@/data/projects";
 
 export function ProjectDetail({ project }: { project: Project }) {
@@ -31,15 +33,29 @@ export function ProjectDetail({ project }: { project: Project }) {
               className={`absolute inset-0 bg-gradient-to-br ${project.gradient} opacity-50`}
             />
             <div className="relative">
-              <p className="text-sm font-medium tracking-widest uppercase text-blue-400/80 mb-4">
-                {project.kind ?? "Project"}
-              </p>
+              <div className="flex flex-wrap items-center gap-3 mb-4">
+                <p className="text-sm font-medium tracking-widest uppercase text-blue-400/80">
+                  {project.kind ?? "Project"}
+                </p>
+                {project.inProgress && <InProgressBadge />}
+              </div>
               <h1 className="text-3xl md:text-5xl font-bold text-white tracking-tight">
                 {project.title}
               </h1>
               <p className="mt-4 text-lg text-white/50">{project.tagline}</p>
-              {(project.github || project.document) && (
+              {(project.github || project.document || project.links?.length) && (
                 <div className="mt-8 flex flex-wrap gap-3">
+                  {project.links?.map((link) => (
+                    <Button
+                      key={link.href}
+                      href={link.href}
+                      variant="primary"
+                      icon={ArrowUpRight}
+                      external
+                    >
+                      {link.label}
+                    </Button>
+                  ))}
                   {project.document && (
                     <Button
                       href={project.document.src}
@@ -104,6 +120,12 @@ export function ProjectDetail({ project }: { project: Project }) {
           {project.flow && (
             <ProjectSection title="Data Flow">
               <FlowDiagram steps={project.flow} />
+            </ProjectSection>
+          )}
+
+          {project.roadmap && (
+            <ProjectSection title="Roadmap">
+              <Roadmap steps={project.roadmap} />
             </ProjectSection>
           )}
 
