@@ -6,6 +6,7 @@ import { FileText, Download } from "lucide-react";
 import { FadeIn } from "@/components/ui/FadeIn";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Button } from "@/components/ui/Button";
+import { PdfViewer } from "@/components/ui/PdfViewer";
 import { gameDesignDocs, type GameDesignDoc } from "@/data/game-design";
 import { cn } from "@/lib/utils";
 
@@ -99,27 +100,7 @@ export default function GameDesignPage() {
 
               <div className="p-6 border-t border-white/[0.06] bg-[#0f0f12]/50">
                 {activeDoc.pdfUrl ? (
-                  <div className="aspect-[4/3] rounded-xl border border-white/[0.06] bg-[#09090B] overflow-hidden">
-                    <object
-                      data={`${activeDoc.pdfUrl}#toolbar=0`}
-                      type="application/pdf"
-                      className="w-full h-full"
-                    >
-                      <div className="w-full h-full flex items-center justify-center text-center px-6">
-                        <p className="text-sm text-white/40">
-                          PDF önizlemesi bu tarayıcıda yüklenemedi.{" "}
-                          <a
-                            href={activeDoc.pdfUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-blue-400 hover:underline"
-                          >
-                            Yeni sekmede aç
-                          </a>
-                        </p>
-                      </div>
-                    </object>
-                  </div>
+                  <PdfViewer src={activeDoc.pdfUrl} title={`${activeDoc.title} design document`} />
                 ) : (
                   <div className="aspect-[4/3] rounded-xl border border-white/[0.06] bg-[#09090B] flex items-center justify-center">
                     <div className="text-center">

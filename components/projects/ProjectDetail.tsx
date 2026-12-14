@@ -3,11 +3,12 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, Download, ExternalLink } from "lucide-react";
 import { GithubIcon } from "@/components/icons/SocialIcons";
 import { FadeIn } from "@/components/ui/FadeIn";
 import { Button } from "@/components/ui/Button";
 import { FlowDiagram } from "@/components/projects/FlowDiagram";
+import { PdfViewer } from "@/components/ui/PdfViewer";
 import { type Project } from "@/data/projects";
 
 export function ProjectDetail({ project }: { project: Project }) {
@@ -31,22 +32,34 @@ export function ProjectDetail({ project }: { project: Project }) {
             />
             <div className="relative">
               <p className="text-sm font-medium tracking-widest uppercase text-blue-400/80 mb-4">
-                Project
+                {project.kind ?? "Project"}
               </p>
               <h1 className="text-3xl md:text-5xl font-bold text-white tracking-tight">
                 {project.title}
               </h1>
               <p className="mt-4 text-lg text-white/50">{project.tagline}</p>
-              {project.github && (
-                <div className="mt-8">
-                  <Button
-                    href={project.github}
-                    variant="secondary"
-                    icon={GithubIcon}
-                    external
-                  >
-                    View on GitHub
-                  </Button>
+              {(project.github || project.document) && (
+                <div className="mt-8 flex flex-wrap gap-3">
+                  {project.document && (
+                    <Button
+                      href={project.document.src}
+                      variant="primary"
+                      icon={Download}
+                      external
+                    >
+                      Download {project.document.label}
+                    </Button>
+                  )}
+                  {project.github && (
+                    <Button
+                      href={project.github}
+                      variant="secondary"
+                      icon={GithubIcon}
+                      external
+                    >
+                      View on GitHub
+                    </Button>
+                  )}
                 </div>
               )}
             </div>
@@ -66,7 +79,9 @@ export function ProjectDetail({ project }: { project: Project }) {
             </p>
           </ProjectSection>
 
-          <ProjectSection title="Architecture">
+          <ProjectSection
+            title={project.sectionTitles?.architecture ?? "Architecture"}
+          >
             <ul className="space-y-4">
               {project.architecture.map((item, i) => (
                 <motion.li
@@ -92,7 +107,9 @@ export function ProjectDetail({ project }: { project: Project }) {
             </ProjectSection>
           )}
 
-          <ProjectSection title="Technologies">
+          <ProjectSection
+            title={project.sectionTitles?.technologies ?? "Technologies"}
+          >
             <div className="flex flex-wrap gap-3">
               {project.technologies.map((tech) => (
                 <span
@@ -105,43 +122,55 @@ export function ProjectDetail({ project }: { project: Project }) {
             </div>
           </ProjectSection>
 
-          <ProjectSection title="Gallery">
-            {project.gallery && project.gallery.length > 0 ? (
-              <div className="space-y-4">
-                {project.gallery.map((image) => (
-                  <motion.div
-                    key={image.src}
-                    whileHover={{ scale: 1.01 }}
-                    className="rounded-xl border border-white/[0.06] bg-[#0f0f12] overflow-hidden"
-                  >
-                    <Image
-                      src={image.src}
-                      width={image.width}
-                      height={image.height}
-                      alt={image.alt}
-                      className="w-full h-auto"
-                      sizes="(min-width: 768px) 768px, 100vw"
-                    />
-                  </motion.div>
-                ))}
-              </div>
-            ) : (
-              <div className="grid sm:grid-cols-2 gap-4">
-                {[1, 2, 3, 4].map((i) => (
-                  <motion.div
-                    key={i}
-                    whileHover={{ scale: 1.02 }}
-                    className="aspect-video rounded-xl border border-white/[0.06] bg-gradient-to-br from-[#18181B] to-[#0f0f12] flex items-center justify-center group cursor-default"
-                  >
-                    <div className="text-center">
-                      <ExternalLink className="w-6 h-6 text-white/20 mx-auto mb-2 group-hover:text-white/40 transition-colors" />
-                      <p className="text-xs text-white/30">Screenshot {i}</p>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            )}
-          </ProjectSection>
+          {project.document && (
+            <ProjectSection title={project.document.label}>
+              <PdfViewer
+                src={project.document.src}
+                title={`${project.title} ${project.document.label}`}
+                aspect="aspect-[3/4] md:aspect-[4/5]"
+              />
+            </ProjectSection>
+          )}
+
+          {!(project.document && !project.gallery?.length) && (
+            <ProjectSection title="Gallery">
+              {project.gallery && project.gallery.length > 0 ? (
+                <div className="space-y-4">
+                  {project.gallery.map((image) => (
+                    <motion.div
+                      key={image.src}
+                      whileHover={{ scale: 1.01 }}
+                      className="rounded-xl border border-white/[0.06] bg-[#0f0f12] overflow-hidden"
+                    >
+                      <Image
+                        src={image.src}
+                        width={image.width}
+                        height={image.height}
+                        alt={image.alt}
+                        className="w-full h-auto"
+                        sizes="(min-width: 768px) 768px, 100vw"
+                      />
+                    </motion.div>
+                  ))}
+                </div>
+              ) : (
+                <div className="grid sm:grid-cols-2 gap-4">
+                  {[1, 2, 3, 4].map((i) => (
+                    <motion.div
+                      key={i}
+                      whileHover={{ scale: 1.02 }}
+                      className="aspect-video rounded-xl border border-white/[0.06] bg-gradient-to-br from-[#18181B] to-[#0f0f12] flex items-center justify-center group cursor-default"
+                    >
+                      <div className="text-center">
+                        <ExternalLink className="w-6 h-6 text-white/20 mx-auto mb-2 group-hover:text-white/40 transition-colors" />
+                        <p className="text-xs text-white/30">Screenshot {i}</p>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              )}
+            </ProjectSection>
+          )}
         </div>
       </div>
     </article>
