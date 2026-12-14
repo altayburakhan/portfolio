@@ -31,6 +31,11 @@ export interface RoadmapStep {
   status: RoadmapStatus;
 }
 
+export interface StackGroup {
+  label: string;
+  items: string[];
+}
+
 export interface Project {
   slug: string;
   /** Small eyebrow above the title on the detail page. Defaults to "Project". */
@@ -42,6 +47,8 @@ export interface Project {
   roadmap?: RoadmapStep[];
   /** First-person takeaways, shown as "What I learned". */
   learnings?: string[];
+  /** Grouped tools, libraries and asset sources; replaces the flat technology list on the detail page. */
+  stack?: StackGroup[];
   /** Show the gallery right after the overview (for visual work like games). */
   galleryFirst?: boolean;
   title: string;
@@ -71,42 +78,75 @@ export const projects: Project[] = [
     kind: "Game · In Development",
     inProgress: true,
     title: "Shards of the Realm",
-    tagline: "A roguelite I'm building on my own, now hooked up to real player data",
-    description: `Shards of the Realm is a pixel-art action roguelite I've wanted to make for a long time. Every run takes you 24 floors down a dungeon broken by a shattered crystal. You play as a sword-and-shield Warrior or a Mage who mixes elements into spells, and the bosses drop the shards that make you a bit stronger for the next run.
+    tagline: "A roguelite I'm building solo, now connected to real player data",
+    description: `Shards of the Realm is a pixel art action roguelite for PC and Android. Each run takes you 24 floors down a dungeon as a Warrior or a Mage.
 
-I'm building it alone: code, design, balance, and the pipeline that gets the art into the game. It's on itch.io for Windows and Android (v0.2.0), I post a devlog with every update, and it's close to 700 commits now.`,
+I'm making it alone, from code to balance. It's on itch.io (v0.2.0) and close to 700 commits in.`,
     problem:
-      "After years of making games at studios, I wanted to own one from start to finish. The part I care about most is the loop between runs. Is floor 9 too hard? Does one upgrade beat all the others? Why does someone quit after their third run? I didn't want to answer these by feel, so I built the game to give me numbers: a simulator before release, and telemetry after it.",
+      "I want every design decision backed by data. So I built a balance simulator for before release and telemetry for after it.",
     architecture: [
-      "A seeded dungeon generator (PCG32), so any run can be replayed from its seed. A validator rejects broken maps and retries, and enemies find their way to you with flow fields.",
-      "Combat for two classes that play very differently. The Warrior's blocks build Grit that powers counter-attacks. The Mage combines four elements into spells, and every enemy has weaknesses and resistances across 8 damage types.",
-      "Everything between runs: a camp upgrade tree, a smithy for crafting gear, scrolls that change a floor's rules, curses, mimics, and a bestiary that fills in as you meet new enemies.",
-      "A real mobile version, not a port. On a phone you play in portrait with one thumb, so attacks, blocks, and abilities fire on their own. I retuned damage, enemy speed, and UI size for touch and kept all of it in one place so the PC version stays untouched.",
-      "A balance simulator in Python. It reads the values straight from the Unity assets and the C# code and plays hundreds of runs, so I can check a change like \"Power 20% → 15%\" in seconds instead of replaying floors.",
-      "Telemetry. Game code makes one Telemetry.Log call; on Android it goes to Firebase, only with the player's consent, and nothing is sent on PC. I wrote the event dictionary and the KPI definitions before any data came in.",
-      "Tools that keep a solo project moving: Python scripts for the character and effects art pipeline, an editor window to preview generated maps, sprite atlases for Android performance, and a unit test for every script I write (200+ test files).",
+      "Seeded dungeon generation, so any run can be replayed.",
+      "Enemy pathfinding with flow fields.",
+      "Two classes: a Warrior who blocks and counters, and a Mage who mixes elements.",
+      "Eight damage types, each enemy with its own weaknesses and resistances.",
+      "A camp upgrade tree, a smithy for crafting, curses, mimics and a bestiary.",
+      "Mobile controls of its own: you move with one thumb and combat runs automatically.",
+      "A Python balance simulator that plays hundreds of runs from the game's own data.",
+      "Telemetry that sends gameplay events to Firebase on Android, only with consent.",
+      "A unit test for every script, over 200 test files.",
     ],
     learnings: [
-      "Small phases with tests keep a big codebase from falling apart. I built the first version in numbered phases, from movement to bosses, and didn't start the next one until the last was tested.",
-      "Mobile isn't a smaller PC. Controls, difficulty, UI scale, even the size of the loot on the floor had to change before the game felt right on a phone.",
-      "Analytics fails quietly. My first Android build sent zero events because the Firebase libraries never made it into the APK, and nothing crashed to tell me. Now I check the whole pipeline before I trust a chart.",
-      "A simulator finds problems I'd never notice by playing. It showed me that a Fighter needed about 47 runs to finish a top-tier gear set, and an Elementalist about 75. That's not something you feel in one evening of playtesting.",
-      "AI tools make a solo developer much faster, as long as I stay the one deciding. Most of the pixel art and effects started in PixelLab, and I worked with an AI coding agent connected to Unity through MCP, under my own rules: explain the plan first, keep it simple, and write a test for everything.",
+      "Small, tested phases keep a big project under control.",
+      "Mobile needs its own design, not just bigger buttons.",
+      "Analytics can fail silently: my first Android build sent zero events.",
+      "A simulator catches balance problems that playtesting misses.",
+      "AI tools make me faster, but the decisions stay mine.",
     ],
     technologies: [
       "Unity 6",
       "C#",
-      "URP",
-      "Python",
-      "Firebase Analytics",
+      "Firebase",
       "BigQuery",
-      "Unity Test Framework",
-      "Cinemachine",
-      "Input System",
-      "HLSL Shaders",
+      "Python",
       "PixelLab",
-      "MCP for Unity",
-      "Android",
+    ],
+    stack: [
+      {
+        label: "Engine & libraries",
+        items: [
+          "Unity 6",
+          "C#",
+          "URP",
+          "2D Pixel Perfect",
+          "Cinemachine",
+          "Input System",
+          "TextMesh Pro",
+          "Unity Test Framework",
+          "HLSL shaders",
+        ],
+      },
+      {
+        label: "Data & analytics",
+        items: [
+          "Firebase Analytics SDK",
+          "External Dependency Manager",
+          "BigQuery",
+          "Python",
+        ],
+      },
+      {
+        label: "Art, audio & fonts",
+        items: [
+          "PixelLab",
+          "Kenney (Tiny Dungeon, sound packs)",
+          "OpenGameArt (music & SFX)",
+          "Google Fonts (Pixelify Sans, Jacquard 12, Press Start 2P)",
+        ],
+      },
+      {
+        label: "Workflow",
+        items: ["MCP for Unity", "Git LFS", "itch.io"],
+      },
     ],
     links: [
       { label: "Play on itch.io", href: "https://chuckmanorris99.itch.io/shards-of-the-realm" },
@@ -114,22 +154,22 @@ I'm building it alone: code, design, balance, and the pipeline that gets the art
     roadmap: [
       {
         title: "Event dictionary & telemetry",
-        detail: "Defined every event and KPI (D1/D7 retention, the floor funnel, deaths by floor and by enemy, win rate, upgrade pick rate) and instrumented the game.",
+        detail: "Every event and KPI is defined and in the game.",
         status: "done",
       },
       {
         title: "Firebase → BigQuery",
-        detail: "Setting up the BigQuery export so raw Android events land somewhere I can query with SQL.",
+        detail: "Exporting raw Android events to BigQuery for SQL analysis.",
         status: "active",
       },
       {
         title: "KPI analysis",
-        detail: "Retention cohorts, where players drop off floor by floor, what kills them, and how real runs compare with what the simulator predicted.",
+        detail: "Retention, floor drop off, deaths by enemy, and simulator vs. reality.",
         status: "next",
       },
       {
         title: "Balance from real data",
-        detail: "Tune the game based on what players actually do, then measure whether the change helped.",
+        detail: "Tune the game from player data, then measure the change.",
         status: "next",
       },
     ],
@@ -138,16 +178,16 @@ I'm building it alone: code, design, balance, and the pipeline that gets the art
     galleryFirst: true,
     sectionTitles: {
       architecture: "What I built",
-      problem: "Why I'm building it this way",
-      technologies: "Tools I used",
+      problem: "Why",
+      technologies: "Tools & resources",
     },
     gallery: [
-      { src: "/projects/shards-of-the-realm/main-menu.png", width: 1080, height: 1920, alt: "Mobile main menu with the Warrior crest, Start button, and Smithy, Camp, Story, Credits tabs" },
+      { src: "/projects/shards-of-the-realm/main-menu.png", width: 1080, height: 1920, alt: "Mobile main menu with the Warrior crest and Start button" },
       { src: "/projects/shards-of-the-realm/warrior-combat.png", width: 1080, height: 1920, alt: "Warrior surrounded by goblin raiders on floor 1" },
-      { src: "/projects/shards-of-the-realm/mage-combat.png", width: 1080, height: 1920, alt: "Mage hitting goblins with lightning damage" },
+      { src: "/projects/shards-of-the-realm/mage-combat.png", width: 1080, height: 1920, alt: "Mage hitting goblins with lightning" },
       { src: "/projects/shards-of-the-realm/upgrade-choice.png", width: 1080, height: 1920, alt: "Choosing a power from a chest: Whirlwind, Mirror Shield, Spirit Swords" },
-      { src: "/projects/shards-of-the-realm/bestiary.png", width: 1080, height: 1920, alt: "First-encounter bestiary card for the Goblin Raider, with weaknesses and resistances" },
-      { src: "/projects/shards-of-the-realm/character-creation.png", width: 1892, height: 1049, alt: "Character creation screen with hair, eye color, and skin tone options" },
+      { src: "/projects/shards-of-the-realm/bestiary.png", width: 1080, height: 1920, alt: "Bestiary card for the Goblin Raider with weaknesses and resistances" },
+      { src: "/projects/shards-of-the-realm/character-creation.png", width: 1892, height: 1049, alt: "Character creation screen with hair, eye color and skin tone options" },
       { src: "/projects/shards-of-the-realm/intro.png", width: 1896, height: 1063, alt: "Story intro: the Realm Crystal shining above the land" },
     ],
   },

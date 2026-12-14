@@ -165,16 +165,20 @@ export function ProjectDetail({ project }: { project: Project }) {
           <ProjectSection
             title={project.sectionTitles?.technologies ?? "Technologies"}
           >
-            <div className="flex flex-wrap gap-3">
-              {project.technologies.map((tech) => (
-                <span
-                  key={tech}
-                  className="px-4 py-2 rounded-full bg-white/5 text-white/70 border border-white/[0.06] text-sm"
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
+            {project.stack ? (
+              <div className="space-y-6">
+                {project.stack.map((group) => (
+                  <div key={group.label}>
+                    <h3 className="text-xs font-medium tracking-widest uppercase text-white/40 mb-3">
+                      {group.label}
+                    </h3>
+                    <TagList items={group.items} />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <TagList items={project.technologies} />
+            )}
           </ProjectSection>
 
           {project.document && (
@@ -208,5 +212,20 @@ function ProjectSection({
         {children}
       </section>
     </FadeIn>
+  );
+}
+
+function TagList({ items }: { items: string[] }) {
+  return (
+    <div className="flex flex-wrap gap-3">
+      {items.map((item) => (
+        <span
+          key={item}
+          className="px-4 py-2 rounded-full bg-white/5 text-white/70 border border-white/[0.06] text-sm"
+        >
+          {item}
+        </span>
+      ))}
+    </div>
   );
 }
