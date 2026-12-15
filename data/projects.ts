@@ -92,15 +92,18 @@ I'm making it alone, from code to balance. It's on itch.io (v0.2.0) and close to
       "A camp upgrade tree, a smithy for crafting, curses, mimics and a bestiary.",
       "Mobile controls of its own: you move with one thumb and combat runs automatically.",
       "A Python balance simulator that plays hundreds of runs from the game's own data.",
-      "Telemetry that sends gameplay events to Firebase on Android, only with consent.",
-      "A unit test for every script, over 200 test files.",
+      "Telemetry for runs, deaths and upgrade picks, sent through Firebase on Android into BigQuery.",
+      "About 1,200 automated tests in 230 files, written with the Unity Test Framework (NUnit).",
+      "EditMode unit tests for the game logic: map generation, flow fields, damage types, loot, equipment sets, balance and localization.",
+      "PlayMode tests that run real scenes: player movement and combat, enemy AI and navigation, bosses, traps, chests and UI screens.",
+      "A generation stress test: hundreds of seeds per preset, every map must be valid on the first attempt and fast to build.",
     ],
     learnings: [
       "Small, tested phases keep a big project under control.",
       "Mobile needs its own design, not just bigger buttons.",
       "Analytics can fail silently: my first Android build sent zero events.",
       "A simulator catches balance problems that playtesting misses.",
-      "AI tools make me faster, but the decisions stay mine.",
+      "Tests are what let me refactor a 460-script project without being afraid of it.",
     ],
     technologies: [
       "Unity 6",
@@ -108,7 +111,7 @@ I'm making it alone, from code to balance. It's on itch.io (v0.2.0) and close to
       "Firebase",
       "BigQuery",
       "Python",
-      "PixelLab",
+      "Unity Test Framework",
     ],
     stack: [
       {
@@ -145,7 +148,7 @@ I'm making it alone, from code to balance. It's on itch.io (v0.2.0) and close to
       },
       {
         label: "Workflow",
-        items: ["MCP for Unity", "Git LFS", "itch.io"],
+        items: ["Git", "Git LFS", "Linear", "itch.io"],
       },
     ],
     links: [
@@ -159,13 +162,18 @@ I'm making it alone, from code to balance. It's on itch.io (v0.2.0) and close to
       },
       {
         title: "Firebase → BigQuery",
-        detail: "Exporting raw Android events to BigQuery for SQL analysis.",
-        status: "active",
+        detail: "Raw Android events land in BigQuery every day.",
+        status: "done",
       },
       {
-        title: "KPI analysis",
-        detail: "Retention, floor drop off, deaths by enemy, and simulator vs. reality.",
-        status: "next",
+        title: "KPI layer in SQL",
+        detail: "Retention, sessions, floor drop off, deaths by enemy and upgrade pick rates.",
+        status: "done",
+      },
+      {
+        title: "KPIs at scale",
+        detail: "Running the same queries on Firebase's public Flood-It dataset (15,000 players) while my own player base grows.",
+        status: "active",
       },
       {
         title: "Balance from real data",
