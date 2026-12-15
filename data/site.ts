@@ -16,9 +16,9 @@ export const siteConfig = {
   },
   languages: ["English (B2)", "Turkish (Native)"],
   roles: [
+    "Game Developer",
     "Product Manager",
     "Data Engineer",
-    "Game Developer",
     "AI Engineer",
   ],
 };
